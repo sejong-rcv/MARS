@@ -1,0 +1,56 @@
+MARS
+====
+
+Copyright (c) 2026 Robotics & Computer Vision Lab. (RCV)
+
+This repository contains code derived from third-party projects. The MIT
+license in LICENSE applies to the repository as a whole; the copyright line
+for MLV Lab is retained there because parts of this code are derived from
+BLiM. The attributions below identify what came from where.
+
+--------------------------------------------------------------------------
+BLiM — https://github.com/mlvlab/BLiM  (MIT License)
+--------------------------------------------------------------------------
+"Bidirectional Likelihood Estimation with Multi-Modal Large Language Models
+for Text-Video Retrieval", ICCV 2025.
+
+Derived without modification:
+    videochat_flash/constants.py
+    videochat_flash/conversation.py
+    videochat_flash/mm_projector_builder.py
+    videochat_flash/mm_utils.py
+    videochat_flash/vision_tower_builder.py
+    util/lr_sched.py
+
+Derived with modification:
+    util/misc.py   - device binding for distributed init and metric reduction;
+                     a 2-hour distributed-init timeout; GradScaler init_scale
+                     2**10; an optional key_remap hook on load_model, which
+                     resumes the epoch only when optimizer state is restored.
+    videochat_flash/modeling_qwen2_flash.py
+                   - Qwen2Model_Flash.forward: output_hidden_layer_idx keeps
+                     only the requested hidden states, the last entry of
+                     all_hidden_states is the pre-RMSNorm residual
+                     (last_hidden_state is unchanged), and a missing
+                     llm_compress_layer_list is tolerated.
+                     Qwen2ForCausalLM_Flash.forward: returns the full
+                     hidden-state tuple when output_hidden_states is set.
+    videochat_flash/modeling_videochat_flash.py
+                   - an unused log_temperature parameter (and its math
+                     import) in VideoChatFlashQwenForCausalLM.__init__.
+    extract.py     - feature output directory made configurable (--data_root)
+                     and created on demand.
+    LICENSE        - MIT text retained verbatim; an RCV copyright line added
+                     above the original MLV Lab line.
+
+--------------------------------------------------------------------------
+VideoChat-Flash — https://github.com/OpenGVLab/VideoChat-Flash
+--------------------------------------------------------------------------
+The backbone modeling code under videochat_flash/ originates from
+VideoChat-Flash and reached this repository by way of BLiM.
+
+--------------------------------------------------------------------------
+New in this repository
+--------------------------------------------------------------------------
+    mars/                       the MARS method in full
+    scripts/                    reproduction scripts

@@ -1,0 +1,57 @@
+# ── Data, features, model weights: never commit ───────────────────────
+data/
+dataset/
+pretrained/
+checkpoint/
+checkpoints/
+output/
+outputs/
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.mp4
+*.avi
+*.mkv
+*.webm
+
+# ── Python ────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# ── Experiment tracking and logs ──────────────────────────────────────
+wandb/
+runs/
+logs/
+logs_*.txt
+*.log
+events.out.tfevents.*
+experiments.db
+
+# ── Editors / OS ──────────────────────────────────────────────────────
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# ── Local agent/tooling state ─────────────────────────────────────────
+.claude/
+.env
+.netrc

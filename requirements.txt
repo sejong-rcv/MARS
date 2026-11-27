@@ -1,0 +1,20 @@
+# MARS dependencies. Prefer `bash setup.sh`, which installs the CUDA-matched
+# torch wheels and passes --no-build-isolation to flash-attn.
+#
+#   pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 \
+#       --index-url https://download.pytorch.org/whl/cu121
+#   pip install flash-attn==2.7.4.post1 --no-build-isolation
+#
+transformers==4.48.3
+peft==0.18.1
+timm==1.0.24
+pandas
+numpy
+tqdm
+wandb
+# Video decoding. Required even when training on precomputed features:
+# videochat_flash/mm_utils.py imports them at module load.
+av
+imageio
+decord
+opencv-python
