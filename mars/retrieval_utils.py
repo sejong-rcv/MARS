@@ -217,43 +217,6 @@ def evaluate_and_save(model, data_loader, device, tokenizer, slot_ids, args,
             f"β={beta_used}"
         )
 
-        # Slot ablation
-        ablation_log = []
-
-        def _eval_with_beta(label, beta):
-            M = len(ACTIVE_SLOTS)
-            assert len(beta) == M
-            v2t = sum(
-                beta[i] * per_slot_v2t[ACTIVE_SLOTS[i]]
-                for i in range(M)
-            )
-            t2v = v2t.T
-            rec = _get_recall(t2v, v2t, id_map, id_map)
-            line = (f"[ablation] {label:<20s}  β={[float(b) for b in beta]}  "
-                    f"T2V R@1={rec['t2v_r1']:.2f}  "
-                    f"T2V R@5={rec['t2v_r5']:.2f}  "
-                    f"T2V R@10={rec['t2v_r10']:.2f}  "
-                    f"R_mean={rec['r_mean']:.2f}")
-            print(line)
-            ablation_log.append({"label": label, "beta": list(beta),
-                                 "recall": rec})
-            return rec
-
-        M_ = len(ACTIVE_SLOTS)
-        if M_ == 4:
-            _eval_with_beta("uniform_M4",
-                            [0.25, 0.25, 0.25, 0.25])
-            _eval_with_beta("A_drop_slot4",
-                            [1/3, 1/3, 1/3, 0.0])
-            _eval_with_beta("B_top2",
-                            [0.5, 0.5, 0.0, 0.0])
-            rmeans = [per_slot_rec[s]["r_mean"] for s in ACTIVE_SLOTS]
-            z = sum(rmeans)
-            soft = [r / z for r in rmeans]
-            _eval_with_beta("C_rmean_soft", soft)
-            _eval_with_beta("C_strong",
-                            [0.30, 0.30, 0.25, 0.15])
-
         with open(os.path.join(args.output_dir, "eval.txt"), "a") as f:
             f.write(json.dumps({
                 "resume": args.resume,
@@ -262,7 +225,6 @@ def evaluate_and_save(model, data_loader, device, tokenizer, slot_ids, args,
                 "off_diag_cos_v": off_v_mean,
                 "off_diag_cos_t": off_t_mean,
                 "beta": beta_used,
-                "slot_ablation": ablation_log,
             }) + "\n")
 
         if getattr(args, "save_scores_path", None):
