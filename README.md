@@ -17,13 +17,6 @@
 
 </div>
 
-> **TL;DR.** MARS scores a video-text pair with **M learnable retrieval slots**
-> instead of one pooled embedding. Each slot reads its own **learned weighted sum
-> over all 28 decoder layers** rather than only the last hidden state, and a
-> **hard-negative slot loss** makes the slots divide the confusable negatives
-> among themselves. Only LoRA adapters, the slot embeddings, and the per-slot
-> fusion weights are trained — about 3.9% of parameters.
-
 # 📢 News
 - [x] Accepted to the Main Conference of [EMNLP 2026](https://aclanthology.org/2026.emnlp-main.1347/)
 - [x] Release the paper on [arXiv](https://arxiv.org/abs/2609.02565)
@@ -51,8 +44,8 @@ required **even if you only train on precomputed features** —
 
 ### Dataset
 
-* We evaluate on four text-video retrieval benchmarks: **DiDeMo**,
-  **ActivityNet Captions**, **LSMDC**, and **MSRVTT**.
+* We evaluate on four text-video retrieval benchmarks: **MSRVTT**,
+  **DiDeMo**, **ActivityNet Captions**, and **LSMDC**.
 
 * Preprocessed video features and annotations are available at
   [🤗 77UCME77/MARS-Data](https://huggingface.co/datasets/77UCME77/MARS-Data).
@@ -70,6 +63,11 @@ required **even if you only train on precomputed features** —
 
 ~~~~
 ├── data
+   ├── MSRVTT
+      ├── videos
+      ├── features
+      └── msrvtt_ret_{train,test}.json
+
    ├── DiDeMo
       ├── videos
       ├── features
@@ -81,16 +79,11 @@ required **even if you only train on precomputed features** —
       ├── anet_ret_train.json
       └── anet_ret_val_1.json
 
-   ├── LSMDC
+   └── LSMDC
       ├── videos
       ├── features
       ├── lsmdc_ret_train.json
       └── lsmdc_ret_test_1000.json
-
-   └── MSRVTT
-      ├── videos
-      ├── features
-      └── msrvtt_ret_{train,test}.json
 ~~~~
 
 Any other location works via `--data_root` (scripts accept `DATA_ROOT=...`).
@@ -112,10 +105,10 @@ Any other location works via `--data_root` (scripts accept `DATA_ROOT=...`).
 
 ~~~~
 ├── checkpoint
+   ├── msrvtt.pth
    ├── didemo.pth
    ├── activitynet.pth
-   ├── lsmdc.pth
-   └── msrvtt.pth
+   └── lsmdc.pth
 ~~~~
 
 ## 📊 Results
@@ -125,10 +118,10 @@ Each row is reproduced by the linked script.
 
 | Dataset | Script | M | T2V R@1 | R@5 | R@10 | V2T R@1 | R@5 | R@10 |
 |---|---|:-:|--:|--:|--:|--:|--:|--:|
+| MSRVTT      | [`scripts/msrvtt.sh`](scripts/msrvtt.sh)           | 3 | **61.6** | 83.6 | 89.1 | 59.0 | 85.0 | 91.0 |
 | DiDeMo      | [`scripts/didemo.sh`](scripts/didemo.sh)           | 4 | **79.7** | 92.3 | 95.5 | 75.7 | 92.4 | 95.4 |
 | ActivityNet | [`scripts/activitynet.sh`](scripts/activitynet.sh) | 4 | **75.7** | 93.0 | 96.8 | 73.2 | 92.6 | 97.0 |
 | LSMDC       | [`scripts/lsmdc.sh`](scripts/lsmdc.sh)             | 4 | **51.0** | 70.9 | 78.8 | 50.0 | 71.5 | 79.0 |
-| MSRVTT      | [`scripts/msrvtt.sh`](scripts/msrvtt.sh)           | 3 | **61.6** | 83.6 | 89.1 | 59.0 | 85.0 | 91.0 |
 
 Slot similarities are combined with uniform weights (β = 1/M); β is not learned.
 
@@ -138,10 +131,10 @@ Each script is self-contained and reproduces one row of the table above. All fou
 share the same entry point; MSRVTT additionally passes `--multi_positive`.
 
 ```bash
+bash scripts/msrvtt.sh
 bash scripts/didemo.sh
 bash scripts/activitynet.sh
 bash scripts/lsmdc.sh
-bash scripts/msrvtt.sh
 ```
 
 Override any of these environment variables:
@@ -172,10 +165,10 @@ DATASET=DiDeMo M=4 CKPT=./checkpoint/didemo.pth bash scripts/eval.sh
 * The backbone is [VideoChat-Flash](https://github.com/OpenGVLab/VideoChat-Flash).
 
 * We thank the creators of the benchmarks this work builds on:
+  [MSRVTT](https://www.microsoft.com/en-us/research/publication/msr-vtt-a-large-video-description-dataset-for-bridging-video-and-language/),
   [DiDeMo](https://github.com/LisaAnne/LocalizingMoments),
   [ActivityNet Captions](https://cs.stanford.edu/people/ranjaykrishna/densevid/),
-  [LSMDC](https://sites.google.com/site/describingmovies/),
-  and [MSRVTT](https://www.microsoft.com/en-us/research/publication/msr-vtt-a-large-video-description-dataset-for-bridging-video-and-language/).
+  and [LSMDC](https://sites.google.com/site/describingmovies/).
 
 # Citation 🎓
 
